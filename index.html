@@ -348,10 +348,11 @@ mark{background:color-mix(in srgb,var(--star) 55%,transparent);color:inherit;bor
 /* ---------- world pages ---------- */
 .wband .crumb{margin-bottom:10px}
 .wsec{padding-block:18px 48px;display:grid;gap:16px}
-.treebox{position:relative;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card));border:2px solid var(--line);border-radius:24px;overflow:hidden;height:clamp(380px,64vh,680px)}
+.treebox{position:relative;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card));border:2px solid var(--line);border-radius:24px;overflow:hidden;padding:12px 8px;display:flex;justify-content:center}
 .treebox.orb{height:auto}
-.tree{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
-.tree.orbit{cursor:default;max-height:72vh}
+.tree{max-width:100%;height:auto;display:block;user-select:none}
+.thint{color:var(--soft);margin:8px 2px 10px;font-size:.95rem}
+.tree.orbit{width:100%;max-height:72vh}
 .tree .ln{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:3}
 .tree .ln.gp{stroke-dasharray:6 7}
 .tree .lb rect{fill:var(--c);opacity:.95}
@@ -1298,18 +1299,34 @@ const TREES={
  others:{t:'شخصيات في السيرة',root:L('من حول النبي ﷺ',L('المرضعات',T('thuwayba'),T('halima')),L('في الطفولة والشباب',T('bahira'),T('maysara')),L('ملوك',T('abraha'),T('najashi'),T('heraclius')),L('في الهجرة',T('ibnurayqit'),T('amir')),L('من أعداء الدعوة',T('abujahl'),T('abulahab'),T('abdullahubayy')),L('في الغزوات والصلح',T('wahshi'),T('urwa'),T('suhayl')))},
  scholars:{t:'العلماء',root:L('علماء ذُكروا في الكتب',...Object.keys(FIELD).map(f=>L(FIELD[f],...SCH.filter(s=>s[3]===f).map(s=>T(s[0])))))},
 };
-const NW=132, NH=96, LG=150;
-function layout(root){
-  let x=0; const nodes=[], links=[];
-  (function walk(n,d,par){
-    n.d=d; n.y=d*LG;
-    if(n.kids&&n.kids.length){n.kids.forEach(k=>walk(k,d+1,n)); n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2}
-    else {n.x=x; x+=NW}
-    nodes.push(n); if(par) links.push([par,n]);
-  })(root,0,null);
-  const W=x, H=(Math.max(...nodes.map(n=>n.d))+1)*LG;
-  nodes.forEach(n=>n.x=W-n.x-NW/2); // RTL mirror
-  return {nodes,links,W,H};
+const NW=132, NH=96, LG=150, GU=.36;
+const lbw=n=>Math.min(NW*1.7,Math.max(112,n.label.length*8.4+30));
+/* layout that fits a given number of columns: wide families wrap into rows instead of growing sideways */
+function lay(n,maxW){
+  if(!n.kids||!n.kids.length) return {n,w:1,h:1};
+  let ks=n.kids.map(k=>lay(k,maxW)), sum=ks.reduce((a,k)=>a+k.w,0);
+  if(sum<=maxW) return {n,ks,w:sum,h:1+Math.max(...ks.map(k=>k.h)),wrap:false};
+  const lim=Math.max(1,maxW-GU); ks=n.kids.map(k=>lay(k,lim));
+  const bands=[]; let cur=[],cw=0;
+  ks.forEach(k=>{ if(cur.length&&cw+k.w>lim+1e-6){bands.push(cur);cur=[];cw=0} cur.push(k); cw+=k.w });
+  if(cur.length) bands.push(cur);
+  const bw=Math.max(...bands.map(b=>b.reduce((a,k)=>a+k.w,0)));
+  return {n,ks,bands,w:GU+bw,h:1+bands.reduce((a,b)=>a+Math.max(...b.map(k=>k.h)),0),wrap:true};
+}
+function place(L,x,r,out){
+  const n=L.n; n.r=r; out.nodes.push(n);
+  if(!L.ks){ n.x=x+.5; return }
+  if(!L.wrap){ let cx=x; L.ks.forEach(k=>{place(k,cx,r+1,out);cx+=k.w}); n.x=(L.ks[0].n.x+L.ks[L.ks.length-1].n.x)/2; L.ks.forEach(k=>out.links.push({a:n,b:k.n})); return }
+  n.x=x+(n.label?Math.min(L.w/2,lbw(n)/NW/2+.04):.5); n.tx=x+GU/2; let br=r+1; const buses=[];
+  L.bands.forEach(b=>{ let cx=x+GU; b.forEach(k=>{place(k,cx,br,out);cx+=k.w}); buses.push({r:br,kids:b.map(k=>k.n)}); br+=Math.max(...b.map(k=>k.h)) });
+  out.wraps.push({n,buses});
+}
+function layout(root,maxW){
+  const L=lay(root,maxW), out={nodes:[],links:[],wraps:[]};
+  place(L,0,0,out);
+  const W=L.w, H=L.h;
+  const X=x=>((W-x)*NW).toFixed(1), Y=r=>(r*LG+56);   // RTL mirror, units to px
+  return {...out,W,H,X,Y};
 }
 function initial(n){const s=n.replace(/^(الإمام |أبو |أبي |أم |عبد |ابن |ال)/,'');return s.replace(/^ال/,'').charAt(0)}
 function medal(p,r,big){
@@ -1321,16 +1338,26 @@ function medal(p,r,big){
   <ellipse cx="${-r*.3}" cy="${-r*.45}" rx="${r*.35}" ry="${r*.18}" fill="#fff" opacity=".35"/>
   <text y="${isN?r*.18:r*.32}" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="${isN?r*.5:r*.95}" fill="#fff">${isN?'محمد ﷺ':esc(initial(p.n))}</text>`;
 }
-function treeSVG(tr){
-  const {nodes,links,W,H}=layout(tr.root);
-  const ln=links.map(([a,b])=>`<path d="M${a.x} ${a.y+40}C${a.x} ${a.y+95} ${b.x} ${b.y-60} ${b.x} ${b.y-36}" class="ln${b.gap?' gp':''}"/>`).join('');
+function treeSVG(tr,maxW){
+  const {nodes,links,wraps,W,H,X,Y}=layout(tr.root,maxW);
+  const top=n=>Y(n.r)-(n.label?24:n.gap?18:36), bot=n=>Y(n.r)+(n.label?24:n.gap?18:(n.id?80:20));
+  let ln=links.map(({a,b})=>{const ax=X(a.x),bx=X(b.x),ay=bot(a),by=top(b),m=(ay+by)/2;return `<path d="M${ax} ${ay}C${ax} ${m} ${bx} ${m} ${bx} ${by}" class="ln${b.gap?' gp':''}"/>`}).join('');
+  wraps.forEach(({n,buses})=>{
+    const tx=X(n.tx), py=bot(n), lastY=Y(buses[buses.length-1].r)-58;
+    ln+=`<path d="M${X(n.x)} ${py}C${X(n.x)} ${py+12} ${tx} ${py+2} ${tx} ${py+14}L${tx} ${lastY}" class="ln"/>`;
+    buses.forEach(bu=>{const by=Y(bu.r)-58, far=X(bu.kids[bu.kids.length-1].x);
+      ln+=`<path d="M${tx} ${by}L${far} ${by}" class="ln"/>`;
+      bu.kids.forEach(k=>{ln+=`<path d="M${X(k.x)} ${by}L${X(k.x)} ${top(k)}" class="ln${k.gap?' gp':''}"/>`});
+    });
+  });
   const nd=nodes.map(n=>{
-    if(n.label) return `<g class="lb" transform="translate(${n.x} ${n.y})"><rect x="-62" y="-22" width="124" height="44" rx="22"/><text y="6" text-anchor="middle">${esc(n.label)}</text></g>`;
-    if(n.gap) return `<g class="gpn" transform="translate(${n.x} ${n.y})"><rect x="-56" y="-16" width="112" height="32" rx="16"/><text y="5" text-anchor="middle">… ${esc(n.gap)} …</text></g>`;
-    const p=PPL[n.id]; return `<g class="pn" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${n.x} ${n.y})">${medal(p,30)}<text class="nm" y="52" text-anchor="middle">${esc(p.n)}</text><text class="tt" y="70" text-anchor="middle">${esc(p.t.length>22?p.t.slice(0,21)+'…':p.t)}</text></g>`;
+    const t=`transform="translate(${X(n.x)} ${Y(n.r)})"`;
+    if(n.label){const w=lbw(n);return `<g class="lb" ${t}><rect x="${-w/2}" y="-22" width="${w}" height="44" rx="22"/><text y="6" text-anchor="middle">${esc(n.label)}</text></g>`}
+    if(n.gap){const w=Math.max(104,n.gap.length*7.4+40);return `<g class="gpn" ${t}><rect x="${-w/2}" y="-16" width="${w}" height="32" rx="16"/><text y="5" text-anchor="middle">… ${esc(n.gap)} …</text></g>`}
+    const p=PPL[n.id]; return `<g class="pn" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}" ${t}>${medal(p,30)}<text class="nm" y="52" text-anchor="middle">${esc(p.n)}</text><text class="tt" y="70" text-anchor="middle">${esc(p.t.length>20?p.t.slice(0,19)+'…':p.t)}</text></g>`;
   }).join('');
-  const f=nodes.find(n=>n.id===tr.focus);
-  return {svg:`<svg class="tree" id="treeSvg" viewBox="${-NW/2} -60 ${W+NW} ${H+40}" data-w="${W+NW}" data-h="${H+40}" ${f?`data-fx="${f.x}" data-fy="${f.y}"`:''}>${ln}${nd}</svg>`,W,H};
+  const vw=W*NW, vh=H*LG+10;
+  return {svg:`<svg class="tree" id="treeSvg" viewBox="${(-NW*.2).toFixed(1)} 0 ${(vw+NW*.4).toFixed(1)} ${vh}" width="${(vw+NW*.4).toFixed(0)}" role="group" aria-label="${esc(tr.t)}">${ln}${nd}</svg>`,W,H};
 }
 function orbitSVG(){
   const ws=Object.values(PPL).filter(p=>p.g==='wives').sort((a,b)=>a.o-b.o), R=240, cx=0, cy=0;
@@ -1376,30 +1403,6 @@ function openPerson(pid){
   v.querySelector('.x').onclick=close; v.querySelector('.x').focus();
   v.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }
-/* pan & zoom */
-function panZoom(svg){
-  if(!svg) return; const W=+svg.dataset.w, H=+svg.dataset.h;
-  const vb=svg.viewBox.baseVal; const box=svg.getBoundingClientRect();
-  // start readable: node ~110px wide on screen
-  const sc=Math.max(0.62,Math.min(box.width/W,box.height/H)), want=box.width/sc, wh=box.height/sc;
-  const fx=svg.dataset.fx!=null?+svg.dataset.fx:W/2-NW/2, fy=svg.dataset.fy!=null?+svg.dataset.fy:0;
-  const set=(x,y,w,h)=>{vb.x=x;vb.y=y;vb.width=w;vb.height=h};
-  const home=()=>{const x=want>=W?(-NW/2+(W-want)/2):Math.max(-NW/2,Math.min(W-NW/2-want,fx-want/2)); const y=wh>=H?(-60+(H-wh)/2):Math.max(-60,Math.min(H-60-wh,fy-wh*0.4)); set(x,y,want,wh)};
-  home();
-  const ptr=new Map(); let moved=0, last=null, pinch=null;
-  const scale=()=>vb.width/svg.getBoundingClientRect().width;
-  const zoom=(f,cx,cy)=>{const r=svg.getBoundingClientRect(); const px=vb.x+(cx-r.left)*scale(), py=vb.y+(cy-r.top)*scale(); const nw=Math.max(200,Math.min(W*1.6,vb.width*f)), nh=nw*vb.height/vb.width; set(px-(px-vb.x)*nw/vb.width, py-(py-vb.y)*nh/vb.height, nw, nh)};
-  svg.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-  svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return; ptr.set(e.pointerId,[e.clientX,e.clientY]);
-    if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;moved=99;return}
-    const dx=e.clientX-last[0], dy=e.clientY-last[1]; moved+=Math.abs(dx)+Math.abs(dy); if(moved>4){svg.setPointerCapture(e.pointerId); const s=scale(); set(vb.x-dx*s,vb.y-dy*s,vb.width,vb.height)} last=[e.clientX,e.clientY]});
-  const up=e=>{ptr.delete(e.pointerId); if(ptr.size<2) pinch=null};
-  svg.addEventListener('pointerup',e=>{const was=moved; up(e); if(was<=4){const g=e.target.closest('[data-p]'); if(g){openPerson(g.dataset.p)}}});
-  svg.addEventListener('pointercancel',up);
-  svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:0.87,e.clientX,e.clientY)},{passive:false});
-  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-p]');if(g){e.preventDefault();openPerson(g.dataset.p)}}});
-  return {zin:()=>{const r=svg.getBoundingClientRect();zoom(.8,r.left+r.width/2,r.top+r.height/2)},zout:()=>{const r=svg.getBoundingClientRect();zoom(1.25,r.left+r.width/2,r.top+r.height/2)},home,all:()=>{const h=Math.max(H,W*box.height/box.width);set(-NW/2,-60,Math.max(W,h*box.width/box.height),h)}};
-}
 let PTAB='family';
 function peoplePage(){
   document.title='شجرة الشخصيات · واحة المعرفة';
@@ -1407,20 +1410,26 @@ function peoplePage(){
   return `<section class="band wband" style="--c:#B8771A"><div class="wrap"><div><a class="crumb" href="#">→ الرئيسية</a><h1>شجرة الشخصيات</h1>
    <div class="bk-stats"><span><b>${AR(Object.keys(PPL).length)}</b>شخصية</span><span><b>${AR(Object.keys(TREES).length)}</b>أشجار</span></div></div><div>${ill('tree').replace('class="ill"','class="ill big"')}</div></div></section>
   <section class="wrap wsec" style="--c:#B8771A"><div class="bk-modes ptabs" role="tablist" aria-label="الأشجار">${tabs}</div>
+   <p class="thint">اضغط على أي شخص لترى معلوماته</p>
    <div class="treebox" id="treeBox"></div>
-   <div class="tctl"><button type="button" id="zIn" aria-label="تكبير">＋</button><button type="button" id="zOut" aria-label="تصغير">－</button><button type="button" id="zHome">توسيط</button><button type="button" id="zAll">الشجرة كلها</button><span class="hint">اسحب لتتحرك، واضغط على أي شخص لترى معلوماته</span></div>
    <div class="plist" id="pList"></div></section>`;
 }
+function treeCols(){const box=$('#treeBox'); const cw=(box?box.clientWidth:900)-16; return Math.max(2,Math.floor(cw/(cw>=700?136:112)))}
 function drawTree(){
-  const tr=TREES[PTAB], box=$('#treeBox');
+  const tr=TREES[PTAB], box=$('#treeBox'); if(!box) return;
   document.querySelectorAll('.ptabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===PTAB));
-  if(tr.orbit){ box.innerHTML=orbitSVG(); box.classList.add('orb'); box.querySelectorAll('[data-p]').forEach(g=>{g.onclick=()=>openPerson(g.dataset.p);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPerson(g.dataset.p)}}}); $('.tctl').hidden=true; }
-  else { box.classList.remove('orb'); box.innerHTML=treeSVG(tr).svg; $('.tctl').hidden=false; const pz=panZoom($('#treeSvg')); $('#zIn').onclick=pz.zin; $('#zOut').onclick=pz.zout; $('#zHome').onclick=pz.home; $('#zAll').onclick=pz.all; }
+  const cols=treeCols(); box.dataset.cols=cols;
+  const wivesTree={t:tr.t,root:T('muhammad',...Object.values(PPL).filter(p=>p.g==='wives').sort((a,b)=>a.o-b.o).map(p=>T(p.id)))};
+  if(tr.orbit&&cols>=5){ box.innerHTML=orbitSVG(); box.classList.add('orb'); }
+  else { box.classList.remove('orb'); box.innerHTML=treeSVG(tr.orbit?wivesTree:tr,cols).svg; }
+  box.querySelectorAll('[data-p]').forEach(g=>{g.onclick=()=>openPerson(g.dataset.p);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPerson(g.dataset.p)}}});
   const ids=[]; (function w(n){ if(!n) return; if(n.id&&!ids.includes(n.id)) ids.push(n.id); (n.kids||[]).forEach(w)})(tr.root);
   const list=tr.orbit?Object.values(PPL).filter(p=>p.g==='wives').sort((a,b)=>a.o-b.o):ids.map(i=>PPL[i]);
   $('#pList').innerHTML=`<h3>كل الشخصيات في «${tr.t}»</h3><div class="pgrid">${list.map(p=>`<button type="button" class="pcard" data-p="${p.id}" style="--c:${GRP[p.g].c}"><svg viewBox="-36 -36 72 82" aria-hidden="true">${medal(p,30)}</svg><span><b>${esc(p.n)}</b><small>${esc(p.t)}</small></span></button>`).join('')}</div>`;
   $('#pList').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPerson(b.dataset.p));
 }
+let _trz=null;
+addEventListener('resize',()=>{clearTimeout(_trz);_trz=setTimeout(()=>{const box=$('#treeBox'); if(box&&+box.dataset.cols!==treeCols()) drawTree()},200)});
 function wirePeople(){ document.querySelectorAll('.ptabs [data-t]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.t;drawTree()}); drawTree(); }
 
 /* ================= TIMELINES ================= */
