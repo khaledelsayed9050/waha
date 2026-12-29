@@ -44,6 +44,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </style>
 <header class="top">
   <div class="wrap">
+    <button class="pill menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
     <a class="logo" href="#" aria-label="الصفحة الرئيسية">
       <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F5B921"/><path d="M24 9a11 11 0 1 0 0 22a9 9 0 1 1 0-22z" fill="#14204A"/><path d="M28 14l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#14204A"/></svg>
       واحة المعرفة
@@ -54,6 +55,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
     </button>
     <span class="pill" title="نجومي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F5B921"/></svg><span id="starCount">0</span></span>
+    <a class="pill me-chip" id="meChip" href="#me"></a>
   </div>
 </header>
 
@@ -535,9 +537,118 @@ mark{background:color-mix(in srgb,var(--star) 55%,transparent);color:inherit;bor
 .pcount{display:flex;align-items:baseline;gap:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));border-radius:16px;padding:8px 16px}
 .pcount b{font-family:var(--f-d);font-size:2.4rem;color:var(--c);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.st-world{transition-duration:.01s}.route{transition-duration:.01s}.so{transition-duration:.01s}.so.hi::after,.st-wind,.adh .lab{animation:none}}
-</style>
 .saw{font-family:Amiri,"Noto Naskh Arabic","Scheherazade New",serif;font-weight:700;letter-spacing:0;font-size:1.05em;line-height:1}
 svg text .saw,svg tspan.saw{font-family:Amiri,serif}
+</style>
+<style>
+/* ===== menu + accounts ===== */
+.menu-btn{padding:6px 10px}
+.menu-btn svg{width:24px;height:24px}
+.me-chip{padding:4px 12px 4px 6px}
+.me-chip .av{width:34px;height:34px}
+.me-chip .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.me-chip .nm{display:none}.me-chip{padding:4px}.home-btn{display:none!important}}
+.av{width:44px;height:44px;flex:none;display:block}
+.dr-veil{position:fixed;inset:0;z-index:60;background:#0A103080;opacity:0;transition:opacity .25s}
+.dr-veil.open{opacity:1}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:61;width:min(86vw,340px);background:var(--card);color:var(--ink);box-shadow:0 0 40px #0006;transform:translateX(100%);transition:transform .26s ease;overflow-y:auto;overscroll-behavior:contain;
+ padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) 14px;display:flex;flex-direction:column;gap:12px}
+.drawer.open{transform:none}
+.dr-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-d);font-size:1.2rem}
+.dr-x{width:44px;height:44px;border-radius:50%;border:0;background:var(--sand);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
+.dr-me{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--sand);text-decoration:none;color:inherit}
+.dr-me .av{width:52px;height:52px}
+.dr-me>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.dr-me b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-me small{color:var(--soft)}
+.bar{display:block;height:8px;border-radius:9px;background:#8A90A833;overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#F5B921,#E07A1F)}
+.dr-sw{width:100%;min-height:44px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.dr-nav{display:flex;flex-direction:column;gap:2px}
+.dr-nav h4{margin:12px 6px 4px;font-size:.85rem;color:var(--soft);font-weight:700}
+.dr-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:12px;text-decoration:none;color:inherit;font-weight:700}
+.dr-nav a:hover{background:var(--sand)}
+.dr-nav a[aria-current]{background:var(--night);color:#fff}
+.dr-nav a i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset -2px -2px 0 #0002}
+.drawer :focus-visible,.acc-sheet :focus-visible{outline:3px solid #F5B921;outline-offset:2px}
+/* home banner */
+.acc-ban{margin-top:22px}
+.acc-ban>a,.acc-ban>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:22px;background:var(--card);border:2px solid var(--line);text-decoration:none;color:inherit;box-shadow:0 6px 0 var(--line)}
+.acc-ban .av{width:54px;height:54px}
+.acc-ban span:not(.bar):not(.go){display:flex;flex-direction:column;gap:2px;min-width:0}
+.acc-ban b{font-family:var(--f-d);font-size:1.25rem}
+.acc-ban small{color:var(--soft)}
+.acc-ban>div>span{flex:1 1 180px}
+.acc-ban .big-btn,.acc-form .big-btn,[data-acc].big-btn{--c:#E07A1F}
+@media (max-width:640px){.acc-ban>div .big-btn{width:100%}}
+.acc-ban .bar{flex:1;min-width:120px}
+.acc-ban .go{font-weight:800;color:#E07A1F}
+/* sheets */
+.acc-sheet .body{display:flex;flex-direction:column;gap:12px}
+.acc-list{display:flex;flex-direction:column;gap:8px}
+.acc-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.acc-item[aria-current]{border-color:#F5B921;background:var(--sand)}
+.acc-item>span:last-child{display:flex;flex-direction:column}
+.acc-item small{color:var(--soft)}
+.acc-item .plus{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sand);font-size:1.6rem;font-weight:800}
+.acc-note{color:var(--soft);font-size:.9rem;margin:0}
+.acc-form{display:flex;flex-direction:column;gap:10px}
+.acc-prev{display:flex;justify-content:center}.acc-prev .av{width:92px;height:92px}
+.acc-form label[for]{font-weight:800}
+.acc-form input[type=text],.acc-form #accName,.me-more textarea{font:inherit;font-size:1.1rem;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%;box-sizing:border-box}
+.acc-form fieldset{border:0;padding:0;margin:0}
+.acc-form legend{font-weight:800;margin-bottom:6px}
+.acc-syms,.acc-cols{display:flex;flex-wrap:wrap;gap:8px}
+.acc-syms label,.acc-cols label{position:relative;cursor:pointer}
+.acc-syms input,.acc-cols input{position:absolute;opacity:0;width:1px;height:1px}
+.acc-syms span{display:block;padding:3px;border-radius:50%;border:3px solid transparent}
+.acc-syms .av{width:44px;height:44px}
+.acc-cols span{display:block;width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.acc-syms input:checked+span{border-color:#F5B921}
+.acc-cols input:checked+span{box-shadow:0 0 0 3px #F5B921}
+.acc-syms input:focus-visible+span,.acc-cols input:focus-visible+span{outline:3px solid #2F6FD6;outline-offset:2px}
+.acc-err{color:#C2412D;font-weight:700;margin:0}
+/* my page */
+.me-hero{background:linear-gradient(160deg,var(--night),#2A3570);color:#fff;padding-block:26px 30px}
+.me-hero .wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.me-id{display:flex;gap:18px;align-items:center;flex-wrap:wrap;min-width:0}
+.me-id .av.big{width:110px;height:110px;filter:drop-shadow(0 6px 10px #0005)}
+.me-id h1{margin:0;font-family:var(--f-d);font-size:clamp(1.8rem,5vw,2.6rem);text-wrap:balance}
+.me-id .lvl{margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.lv-badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F5B921;color:#14204A;font-weight:900;box-shadow:inset -3px -3px 0 #0002}
+.me-bar{height:14px;width:min(320px,70vw);border-radius:9px;background:#ffffff26;overflow:hidden;margin-bottom:6px}
+.me-bar span{display:block;height:100%;background:linear-gradient(90deg,#F5B921,#FFD866);border-radius:9px}
+.me-id small{opacity:.85}
+.me-acts{display:flex;gap:8px;flex-wrap:wrap}
+.me-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.me-stats{grid-template-columns:repeat(2,1fr)}}
+.me-stats>div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column}
+.me-stats b{font-family:var(--f-d);font-size:1.9rem;font-variant-numeric:tabular-nums}
+.me-stats span{color:var(--soft);font-size:.9rem}
+.me-how{color:var(--soft);font-size:.92rem}
+.me-h{font-family:var(--f-d);margin:26px 0 10px}
+.me-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px;border-radius:18px;background:var(--card);border:2px dashed var(--line);opacity:.7}
+.bdg.on{opacity:1;border-style:solid;border-color:#E5A50A;box-shadow:0 5px 0 #E5A50A55}
+.bdg .av{width:54px;height:54px}
+.bdg small{color:var(--soft);font-size:.82rem}
+.me-rows{display:flex;flex-direction:column;gap:8px}
+.me-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-decoration:none;color:inherit}
+.me-row .nm{font-weight:800}
+.me-row .bar{height:12px}.me-row .bar>span{background:var(--c)}
+.me-row .num{font-variant-numeric:tabular-nums;color:var(--soft);font-size:.9rem}
+.me-st{display:flex;flex-wrap:wrap;gap:8px}
+.me-st a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;border:2px solid var(--line);background:var(--card);text-decoration:none;color:inherit;font-weight:700}
+.me-st .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-size:.8rem;color:#fff}
+.me-st a.on .dot{background:var(--c)}
+.me-more{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.me-more summary{cursor:pointer;font-weight:800;min-height:32px}
+.me-more textarea{font-size:.85rem;direction:ltr;margin-block:6px}
+.me-more hr{border:0;border-top:2px solid var(--line);margin:14px 0}
+.pill.dark{background:var(--night);color:#fff}
+.pill.danger{background:#C2412D;color:#fff}
+.me-acts .pill{background:#ffffff26}
+</style>
 
 <div class="toast" id="toast" hidden></div>
 <canvas id="fx" hidden></canvas>
@@ -744,9 +855,10 @@ const BR = [
 ];
 
 /* ================= STATE ================= */
-const KEY='waha-v1';
+let ACC={cur:null,list:[]}; try{const a=JSON.parse(localStorage.getItem('waha-accounts')||'null'); if(a&&Array.isArray(a.list)){ACC=a; if(!ACC.list.some(p=>p.id===ACC.cur)) ACC.cur=null}}catch(e){}
+const KEY='waha-v1'+(ACC.cur?':'+ACC.cur:'');
 let S={read:{},game:{}};
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&v.read&&v.game) S=v;}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&v.read&&v.game) S=v;}catch(e){} S.story=S.story||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let sound=true; try{sound=localStorage.getItem('waha-sound')!=='0'}catch(e){}
 const $=s=>document.querySelector(s);
@@ -799,6 +911,7 @@ function home(){
   return `<section class="hero">${sceneSVG()}<div class="txt"><div class="wrap"><h1>واحة المعرفة</h1><p>سبع حدائق للعلم النافع. اقرأ الدرس، والعب، واجمع النجوم!</p><button class="go" type="button" id="goBtn">ابدأ الرحلة</button></div></div></section>
   <section class="sec wrap" id="gardens"><div class="sec-h"><h2>اختر حديقتك</h2><p>${AR(total())} من ${AR(BR.reduce((s,b)=>s+bMax(b),0))} نجمة</p></div>
   <div class="gardens">${BR.map(b=>{const p=Math.round(bStars(b)/bMax(b)*100);return `<a class="garden" href="#${b.id}" style="--c:${b.c}">${ART[b.id]}<div><h3>${b.name}</h3><div class="sub">${b.sub}<br>${AR(b.lessons.length)} دروس، ${AR(b.games.length)} ألعاب</div><div class="meter"><i style="width:${p}%"></i></div><div class="ms">${AR(bStars(b))} / ${AR(bMax(b))} نجمة</div></div></a>`}).join('')}<div class="garden board" style="--c:#14204A"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#24336E"/><path d="M60 18l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#F5B921"/></svg><div><h3>نجومي</h3><div class="sub">${AR(total())} نجمة من ${AR(BR.reduce((s,b)=>s+bMax(b),0))}<br>${BR.filter(b=>bStars(b)===bMax(b)).length} حدائق مكتملة</div><div class="meter"><i style="width:${Math.round(total()/BR.reduce((s,b)=>s+bMax(b),0)*100)}%"></i></div></div></div></div></section>
+  ${accBanner()}
   ${worldsSection()}
   ${booksSection()}
   <section class="sec wrap"><div class="sec-h"><h2>سؤال اليوم</h2><p>من حديقة ${dq.b.name}</p></div>
@@ -1576,7 +1689,7 @@ function panelFor(k){
   $('#stPrev').disabled=k===0; $('#stNext').textContent=k===N-1?'ابدأ من جديد ↺':'التالي ←';
   if(sc.count){ const el=$('#pCount b'); let n=50; const tick=()=>{ n=n>10?n-5:5; el.textContent=AR(n); if(n>5) S3.cnt=setTimeout(tick,420); else $('#pCount span').textContent='صلوات في اليوم والليلة، وأجرها أجر خمسين'; }; clearTimeout(S3.cnt); S3.cnt=setTimeout(tick,900); }
 }
-function go3(k,animate=true){ const N=S3.story.scenes.length; S3.k=(k+N)%N; applyScene(S3.k,animate); }
+function go3(k,animate=true){ const N=S3.story.scenes.length; S3.k=(k+N)%N; applyScene(S3.k,animate); if(S3.k===N-1) markStory(S3.story.id); }
 function stopPlay(){ clearInterval(S3.timer); S3.timer=null; const b=$('#stPlay'); if(b){b.textContent='▶ تشغيل تلقائي';b.setAttribute('aria-pressed','false')} }
 function storyPage(id){
   const st=STORIES.find(s=>s.id===id); S3.story=st; S3.map=null; S3.k=0; S3.urz=0; S3.urx=0;
@@ -1800,7 +1913,7 @@ function loadBooks(){
   return fetch('books.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{BOOKS=j;indexBooks();return j});
 }
 /* reading progress */
-const BKEY='waha-book';
+const BKEY='waha-book'+(ACC.cur?':'+ACC.cur:'');
 let BP={done:{},last:{}}; try{const v=JSON.parse(localStorage.getItem(BKEY)||'null'); if(v&&v.done) BP=v;}catch(e){}
 const bsave=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BP))}catch(e){}};
 const isDone=(id,li)=>!!(BP.done[id]&&BP.done[id][li]);
@@ -1932,6 +2045,190 @@ function bookCallout(b){
   return `<div class="callout">${BOOKICON}<div><h3>كتاب ${b.name}</h3><p>${X?`${AR(X.L.length)} محاضرة بكل الآيات (${AR(X.ayat.length)}) والأحاديث (${AR(X.hads.length)}) والأنشطة، بالترتيب كما في الكتاب.`:'كل محاضرات الكتاب بالترتيب.'}</p></div><a class="big-btn" href="#${b.id}-book">اقرأ الكتاب</a></div>`;
 }
 
+/* ================= ACCOUNTS & MENU ================= */
+const AV_SYM={
+ star:'<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/>',
+ moon:'<path d="M15 3a9 9 0 1 0 6 14.5A7.5 7.5 0 0 1 15 3z"/>',
+ sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+ drop:'<path d="M12 2.5C9 7 5.5 10.6 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/>',
+ leaf:'<path d="M20 3C10 3 4 8.5 4 15.5c0 1.6.4 3 1 4.2C7 13 11 9.5 16 8c-4.4 2.4-7.6 6-9.3 11.6 1.2.6 2.6.9 4 .9C17.6 20.5 21 14 20 3z"/>',
+ book:'<path d="M3 5.2C5.6 4 8.6 4 12 5.8 15.4 4 18.4 4 21 5.2V19c-2.6-1.2-5.6-1.2-9 .6-3.4-1.8-6.4-1.8-9-.6z"/><path d="M12 5.8v13.8" stroke="rgba(0,0,0,.25)" stroke-width="1.4"/>',
+ mountain:'<path d="M1.5 20 9 7l3.6 6.2L15.5 9 22.5 20z"/>',
+ palm:'<path d="M11 21.5h2.4l-.6-10h-1.2z"/><path d="M12 11c-1-3.5-4.5-5-8.5-4 3 .3 5.4 1.8 6.6 4.3C8 9.6 5 9.9 3 12c3-1 5.8-.7 8 .6zM12 11c1-3.5 4.5-5 8.5-4-3 .3-5.4 1.8-6.6 4.3 2.1-1.7 5.1-1.4 7.1.7-3-1-5.8-.7-8 .6zM12 11.3c-.3-3.2.8-6.2 3.6-8.3-1 2.6-1.7 5.2-2.2 8.3z"/>'
+};
+const AV_COL=['#1B7F8C','#2F6FD6','#E07A1F','#7A4FC9','#B8771A','#D2486E','#C2412D','#1E9E5A'];
+const LEVELS=[[0,'بذرة'],[10,'نبتة'],[30,'غصن'],[60,'زهرة'],[100,'شجرة'],[160,'نخلة'],[240,'بستان'],[340,'واحة'],[460,'نجم الواحة']];
+const accSave=()=>{try{localStorage.setItem('waha-accounts',JSON.stringify(ACC))}catch(e){}};
+const accMe=()=>ACC.list.find(p=>p.id===ACC.cur)||null;
+function avatarSVG(p,cls=''){
+  const c=(p&&p.c)||'#8A90A8', sym=AV_SYM[(p&&p.s)||'star']||AV_SYM.star, id='av'+Math.random().toString(36).slice(2,7);
+  return `<svg class="av ${cls}" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".9"/></radialGradient></defs><ellipse cx="24" cy="44.5" rx="15" ry="2.6" fill="#000" opacity=".16"/><circle cx="24" cy="23" r="21" fill="${c}"/><circle cx="24" cy="23" r="21" fill="url(#${id})"/><circle cx="24" cy="23" r="17.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><g transform="translate(12 11)" fill="#fff">${sym}</g></svg>`;
+}
+/* progress */
+function lecDone(){let n=0;for(const k in BP.done) n+=Object.keys(BP.done[k]||{}).length; return n}
+function storyDone(){return Object.keys(S.story||{}).length}
+function xp(){return total()+lecDone()*2+storyDone()*3}
+function levelOf(x){let i=0;for(let j=0;j<LEVELS.length;j++) if(x>=LEVELS[j][0]) i=j; const nx=LEVELS[i+1]; return {n:i+1,name:LEVELS[i][1],from:LEVELS[i][0],to:nx?nx[0]:null,pct:nx?Math.round((x-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100):100}}
+function markStory(id){S.story=S.story||{}; if(!S.story[id]){S.story[id]=1;save();refreshStars();toast('أحسنت! شاهدت القصة كلها')}}
+function badges(){
+  const st=total(), lc=lecDone(), sd=storyDone();
+  const fullBook=BR.some(b=>BX[b.id]&&doneCount(b.id)>=BX[b.id].L.length);
+  const allBr=BR.every(b=>bStars(b)>0);
+  const fullBr=BR.some(b=>bStars(b)>=bMax(b));
+  return [
+   ['أول نجمة','خذ أول نجمة من درس أو لعبة',st>=1,'star'],
+   ['جامع النجوم','اجمع 50 نجمة',st>=50,'star'],
+   ['زرت كل الحدائق','خذ نجمة في كل فرع من الفروع السبعة',allBr,'leaf'],
+   ['أتممت فرعًا','اجمع كل نجوم فرع واحد',fullBr,'sun'],
+   ['القارئ الصغير','أكمل أول محاضرة في الكتب',lc>=1,'book'],
+   ['محب الكتب','أكمل 10 محاضرات',lc>=10,'book'],
+   ['ختمت كتابًا','أكمل كل محاضرات كتاب واحد',fullBook,'mountain'],
+   ['الراوي','شاهد قصة مجسمة حتى آخرها',sd>=1,'moon'],
+   ['رحّالة السيرة','شاهد القصص المجسمة كلها',sd>=STORIES.length,'palm']
+  ];
+}
+/* header + drawer */
+const MENU_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+function drawerHTML(){
+  const me=accMe(), x=xp(), L=levelOf(x);
+  const link=(h,t,dot)=>`<a href="${h}" data-h="${h}">${dot?`<i style="--c:${dot}"></i>`:''}<span>${t}</span></a>`;
+  return `<div class="dr-head"><strong>القائمة</strong><button type="button" class="dr-x" id="drClose" aria-label="إغلاق القائمة">×</button></div>
+  <a class="dr-me" href="#me">${avatarSVG(me)}<span><b>${me?esc(me.name):'ضيف'}</b><small>المستوى ${AR(L.n)} · ${L.name}</small><span class="bar"><span style="width:${L.pct}%"></span></span></span></a>
+  <div class="dr-acc"><button type="button" class="dr-sw" id="drSwitch">${me?'تبديل الحساب':'اعمل حسابك'}</button></div>
+  <nav class="dr-nav" aria-label="أقسام الموقع">
+   ${link('#','الرئيسية')}${link('#me','صفحتي وتقدّمي')}
+   <h4>الفروع</h4>${BR.map(b=>link('#'+b.id,b.name,b.c)).join('')}
+   <h4>الكتب السبعة</h4>${BR.map(b=>link('#'+b.id+'-book','كتاب '+b.name,b.c)).join('')}
+   <h4>عالم السيرة المجسّم</h4>${link('#people','شجرة الشخصيات')}${link('#timeline','الخط الزمني')}${link('#stories','القصص المجسمة')}
+  </nav>`;
+}
+function menuMark(){const h=location.hash||'#'; document.querySelectorAll('#drawer .dr-nav a').forEach(a=>{const d=a.dataset.h; const on=d===h||(d!=='#'&&d!=='#me'&&h.startsWith(d+'-')&&!(d.indexOf('-book')<0&&h.indexOf('-book')>0)); a.toggleAttribute('aria-current',on); if(on)a.setAttribute('aria-current','page')})}
+function openMenu(){const d=$('#drawer'); d.innerHTML=drawerHTML(); menuMark(); $('#drVeil').hidden=false; d.hidden=false; requestAnimationFrame(()=>{d.classList.add('open');$('#drVeil').classList.add('open')}); $('#menuBtn').setAttribute('aria-expanded','true'); document.body.style.overflow='hidden';
+  $('#drClose').onclick=closeMenu; $('#drSwitch').onclick=()=>{closeMenu();openAccounts()};
+  d.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu(true)));
+  setTimeout(()=>$('#drClose').focus(),50)}
+function closeMenu(nav){const d=$('#drawer'); if(!d||d.hidden)return; d.classList.remove('open'); $('#drVeil').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); if(!document.querySelector('.veil')) document.body.style.overflow='';
+  setTimeout(()=>{d.hidden=true;$('#drVeil').hidden=true},260); if(!nav) $('#menuBtn').focus()}
+function refreshMe(){const me=accMe(), c=$('#meChip'); if(!c)return; c.innerHTML=avatarSVG(me)+`<span class="nm">${me?esc(me.name):'حسابي'}</span>`; c.title=me?('حساب '+me.name):'اعمل حسابك'}
+function accInit(){
+  document.body.insertAdjacentHTML('beforeend','<div class="dr-veil" id="drVeil" hidden></div><aside class="drawer" id="drawer" hidden aria-label="القائمة"></aside>');
+  $('#menuBtn').onclick=()=>{$('#drawer').hidden?openMenu():closeMenu()};
+  $('#drVeil').onclick=()=>closeMenu();
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closeMenu()});
+  refreshMe();
+}
+/* account form + picker */
+function accForm(p){
+  const s=(p&&p.s)||'star', c=(p&&p.c)||AV_COL[ACC.list.length%AV_COL.length];
+  return `<form class="acc-form" id="accForm" novalidate>
+   <div class="acc-prev" id="accPrev">${avatarSVG({s,c})}</div>
+   <label for="accName">اسمك</label><input id="accName" maxlength="20" autocomplete="off" required value="${p?esc(p.name):''}" placeholder="مثلًا: يوسف">
+   <p class="acc-err" id="accErr" hidden>اكتب اسمك الأول.</p>
+   <fieldset><legend>اختر صورتك</legend><div class="acc-syms">${Object.keys(AV_SYM).map(k=>`<label><input type="radio" name="accS" value="${k}" ${k===s?'checked':''}><span>${avatarSVG({s:k,c:'#8A90A8'})}</span></label>`).join('')}</div></fieldset>
+   <fieldset><legend>اختر لونك</legend><div class="acc-cols">${AV_COL.map(k=>`<label><input type="radio" name="accC" value="${k}" ${k===c?'checked':''}><span style="background:${k}"></span></label>`).join('')}</div></fieldset>
+   <button class="big-btn" type="submit">${p?'حفظ':'اعمل الحساب'}</button>
+  </form>`;
+}
+function wireForm(p,done){
+  const f=$('#accForm'); const prev=()=>{$('#accPrev').innerHTML=avatarSVG({s:f.accS.value,c:f.accC.value})};
+  f.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=prev);
+  f.onsubmit=e=>{e.preventDefault(); const n=f.accName.value.trim().replace(/\s+/g,' '); if(!n){$('#accErr').hidden=false;f.accName.focus();return}
+    if(p){p.name=n;p.s=f.accS.value;p.c=f.accC.value;accSave();done(p);return}
+    const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const np={id,name:n,s:f.accS.value,c:f.accC.value,t:Date.now()};
+    // first account on this device takes the guest progress
+    if(!ACC.list.length){try{const g=localStorage.getItem('waha-v1'),gb=localStorage.getItem('waha-book'); if(g)localStorage.setItem('waha-v1:'+id,g); if(gb)localStorage.setItem('waha-book:'+id,gb)}catch(e){}}
+    ACC.list.push(np); ACC.cur=id; accSave(); done(np,true)};
+}
+function switchTo(id){ACC.cur=id; accSave(); location.hash='#me'; location.reload()}
+function openAccounts(mode){
+  document.querySelectorAll('.veil.accv').forEach(v=>v.remove());
+  const v=document.createElement('div'); v.className='veil accv'; document.body.appendChild(v); document.body.style.overflow='hidden';
+  const close=()=>{v.remove(); document.body.style.overflow=''};
+  const list=()=>{
+    v.innerHTML=`<div class="sheet acc-sheet" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="head" style="--c:var(--night)"><h2 id="accT">الحسابات على هذا الجهاز</h2><button class="x" type="button" aria-label="إغلاق">×</button></div><div class="body">
+     <div class="acc-list">${ACC.list.map(p=>{const on=p.id===ACC.cur;return `<button type="button" class="acc-item" data-id="${p.id}" ${on?'aria-current="true"':''}>${avatarSVG(p)}<span><b>${esc(p.name)}</b><small>${on?'الحساب المفتوح الآن':'اضغط للدخول'}</small></span></button>`}).join('')}
+      <button type="button" class="acc-item add" id="accAdd"><span class="plus">+</span><span><b>حساب جديد</b><small>لطفل آخر يستخدم الجهاز</small></span></button>
+      ${ACC.cur?`<button type="button" class="acc-item" data-id=""><svg class="av" viewBox="0 0 48 48"><circle cx="24" cy="23" r="21" fill="#8A90A8"/><path d="M15 23h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span><b>تصفّح كضيف</b><small>بدون حفظ في حساب</small></span></button>`:''}
+     </div><p class="acc-note">الحسابات والتقدّم محفوظة في هذا المتصفح على هذا الجهاز.</p></div></div>`;
+    v.querySelector('.x').onclick=close;
+    v.querySelectorAll('.acc-item[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id||null; if(id===ACC.cur){close();location.hash='#me';return} switchTo(id)});
+    $('#accAdd').onclick=form;
+  };
+  const form=()=>{
+    v.innerHTML=`<div class="sheet acc-sheet" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="head" style="--c:var(--night)"><h2 id="accT">حساب جديد</h2><button class="x" type="button" aria-label="إغلاق">×</button></div><div class="body">${accForm(null)}
+     ${!ACC.list.length&&total()+lecDone()>0?'<p class="acc-note">النجوم والمحاضرات اللي عملتها قبل كده هتتنقل لحسابك الجديد.</p>':''}</div></div>`;
+    v.querySelector('.x').onclick=close;
+    wireForm(null,(p,isNew)=>{ if(ACC.list.length===1&&isNew){location.hash='#me';location.reload()} else switchTo(p.id)});
+    setTimeout(()=>$('#accName').focus(),50);
+  };
+  v.onclick=e=>{if(e.target===v)close()};
+  (mode==='new'||!ACC.list.length)?form():list();
+}
+function accBanner(){
+  if(ACC.cur) { const me=accMe(), L=levelOf(xp()); return `<section class="wrap acc-ban on"><a href="#me">${avatarSVG(me)}<span><b>أهلًا ${esc(me.name)}</b><small>المستوى ${AR(L.n)} · ${L.name}</small></span><span class="bar"><span style="width:${L.pct}%"></span></span><span class="go">تقدّمي</span></a></section>` }
+  return `<section class="wrap acc-ban"><div>${avatarSVG(null)}<span><b>اعمل حسابك</b><small>عشان نحفظ نجومك ودروسك ومستواك</small></span><button type="button" class="big-btn" data-acc="new">اعمل حساب</button></div></section>`;
+}
+/* my page */
+function mePage(){
+  const me=accMe(), x=xp(), L=levelOf(x), b=badges();
+  document.title=(me?me.name:'صفحتي')+' · واحة المعرفة';
+  const row=(name,c,v,m,href)=>`<a class="me-row" href="${href}" style="--c:${c}"><span class="nm">${name}</span><span class="bar"><span style="width:${m?Math.round(v/m*100):0}%"></span></span><span class="num">${AR(v)} / ${AR(m)}</span></a>`;
+  return `<section class="me-hero"><div class="wrap">
+   <div class="me-id">${avatarSVG(me,'big')}<div><h1>${me?esc(me.name):'ضيف'}</h1>
+    <p class="lvl"><span class="lv-badge">${AR(L.n)}</span> المستوى ${AR(L.n)}: <b>${L.name}</b></p>
+    <div class="me-bar"><span style="width:${L.pct}%"></span></div>
+    <small>${L.to!=null?`${AR(x)} نقطة · باقي ${AR(L.to-x)} نقطة للمستوى «${LEVELS[L.n][1]}»`:`${AR(x)} نقطة · وصلت لأعلى مستوى!`}</small></div></div>
+   <div class="me-acts">${me?'<button type="button" class="pill" id="meEdit">تعديل الاسم والصورة</button>':''}<button type="button" class="pill" id="meSwitch">${me?'تبديل الحساب':'اعمل حسابك'}</button></div>
+  </div></section>
+  <section class="sec wrap">
+   ${me?'':`<div class="callout"><div><h3>أنت تتصفّح كضيف</h3><p>اعمل حسابك عشان نحفظ تقدّمك باسمك، ولو فيه أكتر من طفل على نفس الجهاز كل واحد يعمل حسابه.</p></div><button type="button" class="big-btn" data-acc="new">اعمل حساب</button></div>`}
+   <div class="me-stats">
+    <div><b>${AR(total())}</b><span>نجمة</span></div><div><b>${AR(lecDone())}</b><span>محاضرة مقروءة</span></div><div><b>${AR(storyDone())}</b><span>من ${AR(STORIES.length)} قصة</span></div><div><b>${AR(b.filter(z=>z[2]).length)}</b><span>من ${AR(b.length)} وسام</span></div>
+   </div>
+   <p class="me-how">النقاط: كل نجمة بنقطة، وكل محاضرة تكملها في الكتب بنقطتين، وكل قصة مجسمة تشوفها لآخرها بـ3 نقاط.</p>
+   <h2 class="me-h">الأوسمة</h2>
+   <div class="me-badges">${b.map(([t,d,on,s])=>`<div class="bdg ${on?'on':''}">${avatarSVG({s,c:on?'#E5A50A':'#B9BDD0'})}<b>${t}</b><small>${d}</small></div>`).join('')}</div>
+   <h2 class="me-h">نجومي في الفروع</h2>
+   <div class="me-rows">${BR.map(br=>row(br.name,br.c,bStars(br),bMax(br),'#'+br.id)).join('')}</div>
+   <h2 class="me-h">قراءتي في الكتب</h2>
+   <div class="me-rows">${BR.map(br=>row('كتاب '+br.name,br.c,doneCount(br.id),BX[br.id]?BX[br.id].L.length:0,'#'+br.id+'-book')).join('')}</div>
+   <h2 class="me-h">القصص المجسمة</h2>
+   <div class="me-st">${STORIES.map(s=>`<a href="#story-${s.id}" class="${S.story&&S.story[s.id]?'on':''}" style="--c:${s.c}"><span class="dot">${S.story&&S.story[s.id]?'✓':''}</span>${esc(s.t)}</a>`).join('')}</div>
+   ${me?`<details class="me-more"><summary>نقل الحساب لجهاز تاني أو حذفه</summary>
+    <p>انسخ الرمز ده وافتح الموقع على الجهاز التاني، ومن هنا اختار «استرجاع حساب» والصق الرمز.</p>
+    <textarea id="meCode" readonly rows="3"></textarea><button type="button" class="pill dark" id="meCopy">نسخ الرمز</button>
+    <hr><label for="meIn">استرجاع حساب من رمز</label><textarea id="meIn" rows="3" placeholder="الصق الرمز هنا"></textarea><button type="button" class="pill dark" id="meImp">استرجاع</button><p class="acc-err" id="meImpErr" hidden></p>
+    <hr><button type="button" class="pill danger" id="meDel">حذف هذا الحساب</button><div id="meDelC" hidden><p>هيتمسح الحساب «${esc(me.name)}» وكل نجومه من الجهاز ده. متأكد؟</p><button type="button" class="pill danger" id="meDelY">نعم، احذفه</button> <button type="button" class="pill dark" id="meDelN">لا</button></div>
+   </details>`:`<details class="me-more"><summary>استرجاع حساب من جهاز تاني</summary><label for="meIn">الصق رمز الحساب</label><textarea id="meIn" rows="3"></textarea><button type="button" class="pill dark" id="meImp">استرجاع</button><p class="acc-err" id="meImpErr" hidden></p></details>`}
+  </section>`;
+}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(s)));
+function wireMe(){
+  const me=accMe();
+  if($('#meSwitch')) $('#meSwitch').onclick=()=>openAccounts(me?null:'new');
+  if($('#meEdit')) $('#meEdit').onclick=()=>{
+    const v=document.createElement('div'); v.className='veil accv'; document.body.appendChild(v); document.body.style.overflow='hidden';
+    const close=()=>{v.remove();document.body.style.overflow=''};
+    v.innerHTML=`<div class="sheet acc-sheet" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="head" style="--c:var(--night)"><h2 id="accT">تعديل حسابي</h2><button class="x" type="button" aria-label="إغلاق">×</button></div><div class="body">${accForm(me)}</div></div>`;
+    v.querySelector('.x').onclick=close; v.onclick=e=>{if(e.target===v)close()};
+    wireForm(me,()=>{close();refreshMe();render()});
+  };
+  if(me&&$('#meCode')){ $('#meCode').value='WAHA1.'+b64e(JSON.stringify({p:{name:me.name,s:me.s,c:me.c},S,BP}));
+    $('#meCopy').onclick=()=>{const t=$('#meCode');navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t.value).then(()=>toast('تم نسخ الرمز'),()=>{t.select()}):t.select()};
+    $('#meDel').onclick=()=>{$('#meDelC').hidden=false};
+    $('#meDelN').onclick=()=>{$('#meDelC').hidden=true};
+    $('#meDelY').onclick=()=>{try{localStorage.removeItem('waha-v1:'+me.id);localStorage.removeItem('waha-book:'+me.id)}catch(e){} ACC.list=ACC.list.filter(p=>p.id!==me.id); ACC.cur=null; accSave(); location.hash='#'; location.reload()};
+  }
+  if($('#meImp')) $('#meImp').onclick=()=>{const err=$('#meImpErr'); err.hidden=true;
+    try{const raw=$('#meIn').value.trim(); if(!raw.startsWith('WAHA1.'))throw 0; const d=JSON.parse(b64d(raw.slice(6))); if(!d.p||!d.p.name||!d.S||!d.BP)throw 0;
+      const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      localStorage.setItem('waha-v1:'+id,JSON.stringify(d.S)); localStorage.setItem('waha-book:'+id,JSON.stringify(d.BP));
+      ACC.list.push({id,name:String(d.p.name).slice(0,20),s:AV_SYM[d.p.s]?d.p.s:'star',c:AV_COL.includes(d.p.c)?d.p.c:AV_COL[0],t:Date.now()}); switchTo(id);
+    }catch(e){err.textContent='الرمز ده مش صحيح. انسخه كامل من صفحة الحساب على الجهاز التاني.';err.hidden=false}};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc="new"]'); if(b){e.preventDefault();openAccounts('new')}});
+
 (function(){const RE=/\uFDFA/;
 function wrap(root){if(!root||root.nodeType!==1&&root.nodeType!==9)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>RE.test(n.nodeValue)&&!(n.parentNode&&(n.parentNode.classList&&n.parentNode.classList.contains('saw')||/^(SCRIPT|STYLE|TEXTAREA|INPUT|title)$/i.test(n.parentNode.nodeName)))?1:2});const list=[];while(w.nextNode())list.push(w.currentNode);
 for(const t of list){const svg=t.parentNode.namespaceURI==='http://www.w3.org/2000/svg';const parts=t.nodeValue.split(/(\uFDFA)/);const f=document.createDocumentFragment();for(const p of parts){if(!p)continue;if(p==='\uFDFA'){const s=svg?document.createElementNS('http://www.w3.org/2000/svg','tspan'):document.createElement('span');s.setAttribute('class','saw');s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))}t.parentNode.replaceChild(f,t)}}
@@ -1943,13 +2240,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function worldTiles(){return [['people','شجرة الشخصيات','tree','#B8771A',`${AR(Object.keys(PPL).length)} شخصية: أسرة النبي ﷺ، وأمهات المؤمنين، والصحابة، والأنبياء، والعلماء. اضغط على أي اسم لترى قصته.`],['timeline','الخط الزمني','hourglass','#1B7F8C',`${AR(EVENTS.length)} حدثًا من عام الفيل إلى وفاة النبي ﷺ، وأعمار الشخصيات، والعلماء عبر القرون.`],['stories','القصص المجسمة','sky','#4A3AA8',`${AR(STORIES.length)} قصة ثلاثية الأبعاد: الإسراء والمعراج، والهجرة، وبدر، وفتح مكة…`]].map(([h,t,ic,c,x])=>`<a class="wtile" href="#${h}" style="--c:${c}"><div class="art">${ill(ic)}</div><div><h3>${t}</h3><span>${x}</span></div></a>`).join('')}
 function worldsSection(){return `<section class="sec wrap"><div class="sec-h"><h2>عالم السيرة المجسّم</h2><p>شخصيات وأحداث وقصص تراها بعينك</p></div><div class="worlds">${worldTiles()}</div></section>`}
 /* ================= ROUTER ================= */
-function route(){const h=location.hash.slice(1);if(h==='people')return {w:'people'};if(h==='stories')return {w:'stories'};let mm=h.match(/^timeline(?:-([a-z0-9]+))?$/);if(mm)return {w:'timeline',f:mm[1]};mm=h.match(/^story-([a-z]+)$/);if(mm&&STORIES.find(x=>x.id===mm[1]))return {w:'story',id:mm[1]};const m=h.match(/^([a-z]+)-book(?:-(\d+))?$/);if(m){const b=BR.find(x=>x.id===m[1]);if(b)return {b,book:true,li:m[2]?(+m[2]-1):null}}const b=BR.find(x=>x.id===h);return b?{b,book:false}:null}
+function route(){const h=location.hash.slice(1);if(h==='people')return {w:'people'};if(h==='me')return {w:'me'};if(h==='stories')return {w:'stories'};let mm=h.match(/^timeline(?:-([a-z0-9]+))?$/);if(mm)return {w:'timeline',f:mm[1]};mm=h.match(/^story-([a-z]+)$/);if(mm&&STORIES.find(x=>x.id===mm[1]))return {w:'story',id:mm[1]};const m=h.match(/^([a-z]+)-book(?:-(\d+))?$/);if(m){const b=BR.find(x=>x.id===m[1]);if(b)return {b,book:true,li:m[2]?(+m[2]-1):null}}const b=BR.find(x=>x.id===h);return b?{b,book:false}:null}
 function current(){const r=route();return r&&!r.book?r.b:null}
 function render(){
   const r=route(); stopPlay(); cancelAnimationFrame(S3.anim); clearTimeout(S3.cnt);
   if(r&&r.w){ $('#homeBtn').hidden=false; refreshStars();
     if(!BOOKS&&r.w!=='stories'){ $('#app').innerHTML='<section class="sec wrap"><p>جارٍ التحميل…</p></section>'; loadBooks().then(render).catch(()=>{}); return; }
-    if(r.w==='people'){ $('#app').innerHTML=peoplePage(); wirePeople(); }
+    if(r.w==='me'){ $('#app').innerHTML=mePage(); wireMe(); }
+    else if(r.w==='people'){ $('#app').innerHTML=peoplePage(); wirePeople(); }
     else if(r.w==='timeline'){ $('#app').innerHTML=timelinePage(); wireTimeline(r.f); }
     else if(r.w==='stories'){ $('#app').innerHTML=storiesPage(); }
     else if(r.w==='story'){ $('#app').innerHTML=storyPage(r.id); wireStory(); }
@@ -1984,7 +2282,7 @@ addEventListener('hashchange',()=>{document.querySelectorAll('.veil').forEach(v=
 $('#soundBtn').onclick=()=>{sound=!sound;$('#soundBtn').setAttribute('aria-pressed',sound);$('#sndWave').style.display=sound?'':'none';try{localStorage.setItem('waha-sound',sound?'1':'0')}catch(e){}; if(sound) good();};
 $('#soundBtn').setAttribute('aria-pressed',sound); $('#sndWave').style.display=sound?'':'none';
 window.claude?.hot?.snapshot?.(()=>({h:location.hash}));
-loadBooks().catch(()=>{}).finally(render);
+accInit(); addEventListener('hashchange',()=>{closeMenu(true);refreshMe()}); loadBooks().catch(()=>{}).finally(render);
 }
 </script>
 </body>
